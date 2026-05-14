@@ -1,154 +1,156 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
-    <title>草莓電子雞 - 可愛 Loading 版</title>
+    <title>草莓電子雞</title>
     <style>
-        /* --- [新增] Loading 遮罩層 CSS --- */
-        #loading-mask {
+        /* 背景影片樣式 */
+        #bg-video {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background-color: #fff0f0; /* 可愛背景色 */
-            z-index: 100; /* 確保蓋在最上面 */
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -100;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            background-color: black;
+        }
+
+        body {
             display: flex;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: opacity 0.8s ease, visibility 0.8s; /* 淡出動畫 */
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
         }
 
-        /* 你的可愛 Loading 圖 */
-        #loading-icon {
-            width: 150px; /* 調整 Loading 圖大小 */
-            height: auto;
-            margin-bottom: 20px;
+        .container {
+            position: relative;
+            width: 1700px;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.3));
         }
-
-        /* Loading 文字樣式 */
-        #loading-text {
-            font-family: 'Comic Sans MS', cursive, sans-serif; /* 找個可愛的字體 */
-            color: #ff6b6b;
-            font-size: 24px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            /* 簡單的文字呼吸動畫 */
-            animation: breathe 1.5s infinite ease-in-out;
-        }
-
-        @keyframes breathe {
-            0%, 100% { opacity: 0.5; transform: scale(0.95); }
-            50% { opacity: 1; transform: scale(1); }
-        }
-
-        /* 當載入完成時加上的 Class */
-        .fade-out {
-            opacity: 0 !important;
-            visibility: hidden !important;
-        }
-        /* -------------------------------- */
-
-        body { 
-            background: url('background.png') no-repeat center center fixed; 
-            background-size: cover;
-            display: flex; justify-content: center; align-items: center; 
-            height: 100vh; margin: 0; overflow: hidden;
-        }
-        
-        .container { 
-            position: relative; 
-            width: 1700px; /* 維持你原本的寬度 */
-            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.3)); 
-        } 
 
         .anim-layer {
-            position: absolute; top: 0; left: 0; width: 100%;
-            opacity: 0; pointer-events: none; transition: opacity 0.1s;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.1s;
         }
 
-        #idle-layer { position: relative; opacity: 1; width: 100%; }
+        #idle-layer {
+            position: relative;
+            opacity: 1;
+            width: 100%;
+        }
 
         .btn-trigger {
-            position: absolute; z-index: 10;
+            position: absolute;
+            z-index: 10;
             background-color: rgba(255, 0, 0, 0);
-            border-radius: 50%; cursor: pointer;
-            width: 3%; height: 5%;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 3%;
+            height: 5%;
         }
 
-        #btn-left   { left: 38%; top: 82%;}
-        #btn-center { left: 42.5%; top: 85.5%;}
-        #btn-right  { left: 47.5%; top: 85.3%;}
+        #btn-left {
+            left: 38%;
+            top: 82%;
+        }
 
-        .btn-trigger:hover { transform: scale(1.1); background-color: rgba(255, 0, 0, 0.05); }
+        #btn-center {
+            left: 42.5%;
+            top: 85.5%;
+        }
+
+        #btn-right {
+            left: 47.5%;
+            top: 85.3%;
+        }
+
+        .btn-trigger:hover {
+            transform: scale(1.1);
+            background-color: rgba(255, 0, 0, 0.05);
+        }
     </style>
 </head>
+
 <body>
 
-<div id="loading-mask">
-    <img id="loading-icon" src="#" alt="Loading...">
-    <div id="loading-text">Tamagotchi Loading....</div>
-</div>
-<audio id="bgm" src="bgm.mp3" loop></audio>
+    <video id="bg-video" autoplay muted playsinline>
+        <source src="xuan.mp4" type="video/mp4">
+    </video>
 
-<div class="container">
-    <img id="idle-layer" src="idle.png">
-    
-    <img id="layer-strawberry" class="anim-layer" src="action_straeberry.png">
-    <img id="layer-doughnut"   class="anim-layer" src="action_doughnut.png">
-    <img id="layer-center"     class="anim-layer" src="action_play.png">
-    <img id="layer-right"      class="anim-layer" src="action_right.png">
+    <audio id="bgm" src="bgm.mp3" loop></audio>
 
-    <div id="btn-left"   class="btn-trigger" onclick="checkBGM(); playLeftRandom()"></div>
-    <div id="btn-center" class="btn-trigger" onclick="checkBGM(); playEffect('center', 5000)"></div>
-    <div id="btn-right"  class="btn-trigger" onclick="checkBGM(); playEffect('right', 2500)"></div>
-</div>
+    <div class="container">
+        <img id="idle-layer" src="idle.png">
 
-<script>
-    // --- [新增] Loading 邏輯 ---
-    // window.onload 會等待頁面上所有資源（圖片、APNG、BGM）都下載完成才觸發
-    window.onload = function() {
-        const mask = document.getElementById('loading-mask');
-        // 加上淡出 Class
-        mask.classList.add('fade-out');
-        console.log("所有資源載入完成，Loading 畫面淡出。");
-    };
-    // --------------------------
+        <img id="layer-strawberry" class="anim-layer" src="action_straeberry.png">
+        <img id="layer-doughnut" class="anim-layer" src="action_doughnut.png">
+        <img id="layer-hamburger" class="anim-layer" src="action_hamburger.png">
+        <img id="layer-center" class="anim-layer" src="action_play.png">
+        <img id="layer-baseball" class="anim-layer" src="action_baseball.png">
+        <img id="layer-basketball" class="anim-layer" src="action_basketball.png">
 
-    const audio = document.getElementById('bgm');
-    let musicStarted = false;
+        <div id="btn-left" class="btn-trigger" onclick="checkBGM(); playLeftRandom()"></div>
+        <div id="btn-center" class="btn-trigger" onclick="checkBGM(); playEffect('center', 5000)"></div>
+        <div id="btn-right" class="btn-trigger" onclick="checkBGM(); playRightRandom()"></div>
+    </div>
 
-    function checkBGM() {
-        if (!musicStarted) {
-            audio.play().catch(e => console.log("音樂啟動失敗:", e));
-            audio.volume = 0.4;
-            musicStarted = true;
+    <script>
+        const audio = document.getElementById('bgm');
+        let musicStarted = false;
+
+        function checkBGM() {
+            if (!musicStarted) {
+                audio.play().catch(e => console.log("音樂啟動失敗:", e));
+                audio.volume = 0.4;
+                musicStarted = true;
+            }
         }
-    }
 
-    function hideAll() {
-        document.querySelectorAll('.anim-layer').forEach(l => l.style.opacity = "0");
-    }
+        function hideAll() {
+            document.querySelectorAll('.anim-layer').forEach(l => l.style.opacity = "0");
+        }
 
-    function playLeftRandom() {
-        hideAll();
-        const rand = Math.random() < 0.5 ? 'strawberry' : 'doughnut';
-        // 維持你原本設定好的 duration
-        const duration = (rand === 'strawberry') ? 6000 : 4250;
-        showLayer(rand, duration);
-    }
+        function playLeftRandom() {
+            hideAll();
+            const choices = ['strawberry', 'doughnut', 'hamburger'];
+            const rand = choices[Math.floor(Math.random() * choices.length)];
+            let duration = (rand === 'strawberry') ? 6000 : (rand === 'doughnut' ? 4250 : 4500);
+            showLayer(rand, duration);
+        }
 
-    function playEffect(type, duration) {
-        hideAll();
-        showLayer(type, duration);
-    }
+        function playRightRandom() {
+            hideAll();
+            const rand = Math.random() < 0.5 ? 'baseball' : 'basketball';
+            let duration = (rand === 'baseball') ? 4000 : 4500;
+            showLayer(rand, duration);
+        }
 
-    function showLayer(id, duration) {
-        const layer = document.getElementById('layer-' + id);
-        layer.style.opacity = "1";
-        layer.src = layer.src.split('?')[0] + "?t=" + new Date().getTime();
-        setTimeout(() => { layer.style.opacity = "0"; }, duration);
-    }
-</script>
+        function playEffect(type, duration) {
+            hideAll();
+            showLayer(type, duration);
+        }
+
+        function showLayer(id, duration) {
+            const layer = document.getElementById('layer-' + id);
+            if (!layer) return;
+            layer.style.opacity = "1";
+            layer.src = layer.src.split('?')[0] + "?t=" + new Date().getTime();
+            setTimeout(() => { layer.style.opacity = "0"; }, duration);
+        }
+    </script>
 
 </body>
+
 </html>
